@@ -82,6 +82,10 @@ The cards take your dashboard's colours, light or dark, its card shape and its r
 - **Local.** Home Assistant asks your machines directly and passes the readings to the cards. Nothing leaves your network.
 - **A visual editor for every card,** which offers what your machines have.
 
+## Built with AI.
+
+AI helped build Host Pulse. Its code, tests and documentation were developed with an AI assistant, under my direction, and every release has to pass the test suite first. If you'd rather not use software made with AI, you know before you install.
+
 ## Install
 
 The [setup guide](https://alexsto1an.github.io/ha-host-pulse/setup/) walks through every step, from running Glances to the cards, with troubleshooting.
