@@ -5,7 +5,8 @@ requires-python = ">=3.14.2"
 
 [dependency-groups]
 # home-assistant-frontend: the version Home Assistant's own frontend manifest asks for
-dev = ["pytest-homeassistant-custom-component", "home-assistant-frontend", "ruff"]
+# habluetooth: the versions the test plugin works with
+dev = ["pytest-homeassistant-custom-component", "home-assistant-frontend", "habluetooth<10", "ruff"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
