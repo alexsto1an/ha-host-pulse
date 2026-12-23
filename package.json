@@ -1,6 +1,6 @@
 {
   "name": "host-pulse",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Home Assistant integration for the servers, NAS boxes and computers you run: live cards, and only the sensors you pick. Reads Glances.",
   "type": "module",
   "license": "MIT",

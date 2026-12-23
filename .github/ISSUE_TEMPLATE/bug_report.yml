@@ -26,7 +26,7 @@ body:
     attributes:
       label: Host Pulse version
       description: Settings → Devices & services → Host Pulse, or the Marketplace.
-      placeholder: 1.0.0
+      placeholder: 1.0.1
     validations:
       required: true
   - type: input

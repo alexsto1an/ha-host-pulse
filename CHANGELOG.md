@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-23
+
+### Added
+
+- The README says how AI helped build Host Pulse.
+
 ## [1.0.0] - 2026-12-23
 
 The first release.
@@ -24,5 +30,6 @@ The first release.
 - **An estimated charge and time left.** For a UPS that tells NUT no charge, the cards show one estimated from the battery's voltage. During a power cut they also estimate the time left, from how fast the charge falls. Both are marked as estimates.
 - **A visual editor for every card.**
 
-[Unreleased]: https://github.com/alexsto1an/ha-host-pulse/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/alexsto1an/ha-host-pulse/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/alexsto1an/ha-host-pulse/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/alexsto1an/ha-host-pulse/releases/tag/v1.0.0
