@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup guide and troubleshooting
+    url: https://alexsto1an.github.io/ha-host-pulse/setup/#troubleshooting
+    about: Running Glances, adding a machine, the cards, and fixes for the usual problems.
+  - name: Live demo
+    url: https://alexsto1an.github.io/ha-host-pulse/
+    about: Try the cards in your browser on sample machines, without installing anything.

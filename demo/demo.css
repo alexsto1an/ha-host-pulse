@@ -1,0 +1,439 @@
+/* A dark room with one lamp in it: the live point of the machine that is shown. `--live` is that
+   lamp's colour, and the only colour the page has of its own. */
+
+@property --live {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #009ac7;
+}
+
+:root {
+  --ink: oklch(0.13 0.006 235);
+  --raised: oklch(1 0 0 / 0.06);
+  --high: oklch(1 0 0 / 0.1);
+  --edge: oklch(1 0 0 / 0.1);
+  --text: oklch(0.96 0.004 235);
+  --text-2: oklch(0.77 0.008 235);
+  --text-3: oklch(0.63 0.01 235);
+  --unlit: oklch(0.5 0.008 235);
+  --button: oklch(0.96 0.004 235);
+  --button-ink: oklch(0.17 0.008 235);
+
+  --font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto,
+    system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI",
+    Roboto, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --move: cubic-bezier(0.65, 0, 0.15, 1);
+
+  --gutter: clamp(20px, 4.4vw, 72px);
+  --page: 1240px;
+  --section: clamp(120px, 22vh, 240px);
+  /* The top bar's height: what lands under it reads this */
+  --bar: 60px;
+  /* the line where the machine isn't in trouble */
+  --calm: #009ac7;
+  color-scheme: dark;
+  transition: --live 700ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--ink);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--bar) + 32px);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  transition: text-decoration-color 200ms ease;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--live);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+::selection {
+  background: color-mix(in oklab, var(--live) 45%, transparent);
+}
+code,
+pre {
+  font-family: var(--mono);
+  letter-spacing: 0;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 30;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--button);
+  color: var(--button-ink);
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* clips the light that goes past the page's edges, and keeps it behind everything */
+.page {
+  position: relative;
+  z-index: 0;
+  overflow: clip;
+}
+
+/* the lamp's light on the room */
+.glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 2000px;
+  height: 2000px;
+  margin: -1000px;
+  border-radius: 50%;
+  background: var(--live);
+  opacity: 0;
+  --falls: radial-gradient(
+    closest-side,
+    rgb(0 0 0 / 0.9) 0%,
+    rgb(0 0 0 / 0.74) 8%,
+    rgb(0 0 0 / 0.56) 18%,
+    rgb(0 0 0 / 0.4) 28%,
+    rgb(0 0 0 / 0.27) 39%,
+    rgb(0 0 0 / 0.17) 50%,
+    rgb(0 0 0 / 0.095) 62%,
+    rgb(0 0 0 / 0.045) 74%,
+    rgb(0 0 0 / 0.015) 87%,
+    transparent
+  );
+  -webkit-mask-image: var(--falls), var(--grain, linear-gradient(#000, #000));
+  mask-image: var(--falls), var(--grain, linear-gradient(#000, #000));
+  -webkit-mask-size:
+    auto,
+    64px 64px;
+  mask-size:
+    auto,
+    64px 64px;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+/* the bar */
+
+.topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: var(--bar);
+}
+/* a ground for the words once something passes under them; it thins out, so it has no edge */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  background: linear-gradient(
+    var(--ink) 30%,
+    color-mix(in oklab, var(--ink) 82%, transparent) 62%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.scrolled .topbar::before {
+  opacity: 1;
+}
+.topbar-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wordmark img {
+  display: block;
+}
+.topnav {
+  position: relative;
+  display: flex;
+  gap: 26px;
+  margin-right: auto;
+  font-size: 14px;
+}
+.topnav a {
+  padding: 8px 0;
+  color: var(--text-3);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 250ms ease;
+}
+.topnav a:hover,
+.topnav a[aria-current] {
+  color: var(--text);
+}
+/* one light for all of them, which goes to where you are */
+.topnav::after {
+  content: "";
+  position: absolute;
+  left: -2.5px;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 10px 1px color-mix(in oklab, var(--live) 70%, transparent);
+  opacity: 0;
+  transform: translateX(var(--at, 0px));
+  transition:
+    transform 600ms var(--out),
+    opacity 300ms ease;
+}
+.topnav[data-at]::after {
+  opacity: 1;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 1040px) {
+  .topnav {
+    display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .topbar .quiet {
+    display: none;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--button-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--out),
+    background-color 200ms ease,
+    opacity 200ms ease;
+}
+.button:active {
+  transform: scale(0.97);
+}
+.button.quiet {
+  background: var(--raised);
+  color: var(--text);
+}
+.button.large {
+  height: 50px;
+  padding: 0 26px;
+  font-size: 17px;
+  letter-spacing: -0.015em;
+}
+@media (hover: hover) {
+  .button:hover {
+    background: #fff;
+  }
+  .button.quiet:hover {
+    background: var(--high);
+  }
+}
+
+/* words */
+
+.wrap {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.headline,
+.title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-wrap: balance;
+}
+.headline {
+  font-size: clamp(50px, 7.6vw, 118px);
+  line-height: 0.93;
+  letter-spacing: -0.056em;
+}
+.title {
+  font-size: clamp(40px, 5.6vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+@media (max-width: 370px) {
+  .title {
+    font-size: 34px;
+  }
+}
+.lede {
+  max-width: 30em;
+  color: var(--text-2);
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.small {
+  max-width: 34em;
+  color: var(--text-3);
+  font-size: 15px;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+/* code, with a button that copies it */
+
+.code {
+  position: relative;
+}
+pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-radius: 16px;
+  background: oklch(0.175 0.006 235);
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+.copy {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: oklch(0.26 0.006 235);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease,
+    transform 160ms var(--out);
+}
+.copy:active {
+  transform: scale(0.96);
+}
+.copy[data-done] {
+  color: var(--text);
+}
+@media (hover: hover) {
+  .copy:hover {
+    background: oklch(0.31 0.006 235);
+    color: var(--text);
+  }
+}
+
+.colophon {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter) 64px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+.colophon p + p {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@media (forced-colors: active) {
+  .topnav a[aria-current] {
+    text-decoration: underline;
+  }
+  .button,
+  .copy {
+    border: 1px solid;
+  }
+}

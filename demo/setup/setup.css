@@ -1,0 +1,306 @@
+/* The setup guide: the demo's line comes in from the left, turns, and goes down the page with
+   whoever reads it. */
+
+.guide {
+  position: relative;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: var(--bar) var(--gutter) 0;
+  --beside: 4fr;
+  --between: clamp(72px, 9vw, 136px);
+}
+.guide-head,
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, var(--beside)) minmax(0, 7fr);
+  column-gap: var(--between);
+}
+.guide-head {
+  padding-top: clamp(56px, 11vh, 120px);
+}
+.guide-head .headline {
+  grid-column: 1 / -1;
+  max-width: 8.4em;
+  font-size: clamp(46px, 7.2vw, 104px);
+}
+.guide-head .lede {
+  grid-column: 2;
+  padding-top: clamp(40px, 7vh, 72px);
+}
+
+/* the line */
+
+.way {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw);
+  z-index: -1;
+  width: 100vw;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.way-ahead {
+  stroke: oklch(1 0 0 / 0.09);
+}
+.way-done {
+  stroke: var(--live);
+}
+.way-lamp {
+  fill: var(--live);
+}
+.way-lamp :first-child {
+  opacity: 0.22;
+}
+.way-lamp :last-child {
+  fill: #fff;
+  opacity: 0.95;
+}
+html:not(.lit) :is(.way, .glow) {
+  visibility: hidden;
+}
+.guide .glow {
+  opacity: 0.34;
+}
+
+/* the chapters */
+
+.chapter {
+  --above: clamp(110px, 18vh, 190px);
+  padding-top: var(--above);
+  scroll-margin-top: calc(8px - var(--above));
+}
+.chapter-head {
+  position: sticky;
+  top: calc(var(--bar) + 40px);
+  align-self: start;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.1vw, 44px);
+  letter-spacing: -0.038em;
+  line-height: 1.06;
+}
+.chapter-number {
+  display: block;
+  margin-bottom: 0.18em;
+  color: var(--unlit);
+  font-weight: 600;
+  transition: color 700ms ease;
+}
+.chapter[data-read] .chapter-number {
+  color: var(--live);
+}
+.chapter h2 {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+  text-wrap: balance;
+}
+.chapter-text {
+  min-width: 0;
+  max-width: 43em;
+  font-size: 17.5px;
+  line-height: 1.55;
+}
+.chapter-text > :first-child {
+  margin-top: 0;
+}
+.chapter h3 {
+  margin: 64px 0 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+}
+.chapter-text > p:first-child {
+  color: var(--text);
+  font-size: clamp(19px, 1.5vw, 21.5px);
+  line-height: 1.45;
+}
+.chapter p,
+.chapter li,
+.chapter dd {
+  color: var(--text-2);
+}
+.chapter p {
+  margin: 14px 0 0;
+  text-wrap: pretty;
+}
+.chapter ol,
+.chapter ul {
+  margin: 18px 0 0;
+  padding-left: 1.5em;
+}
+.chapter li {
+  margin-top: 12px;
+  padding-left: 6px;
+}
+.chapter li::marker {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.chapter strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.chapter a {
+  color: var(--text);
+}
+.chapter :not(pre) > code {
+  padding: 0.14em 0.42em;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.chapter .code {
+  margin-top: 20px;
+}
+/* lines to add to a file keep their indent when copied, and don't show it */
+.chapter li pre > code {
+  display: block;
+  margin-left: -6ch;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.chapter .pair-name {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 15px;
+}
+.pair .code {
+  margin-top: 8px;
+}
+
+/* something to know on the way */
+.chapter .note {
+  margin-top: 28px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: var(--raised);
+  font-size: 16px;
+}
+
+table {
+  width: 100%;
+  margin-top: 26px;
+  border-collapse: collapse;
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+th,
+td {
+  padding: 15px 24px 15px 0;
+  border-bottom: 1px solid var(--raised);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  padding-block: 0 10px;
+  color: var(--text-3);
+  font-size: 14.5px;
+  font-weight: 400;
+}
+td {
+  color: var(--text-2);
+}
+td:first-child {
+  width: 42%;
+  color: var(--text);
+}
+.chapter td > code {
+  display: block;
+  margin-top: 3px;
+  padding: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: 13.5px;
+}
+
+.chapter table + p {
+  margin-top: 32px;
+}
+
+.faq {
+  margin: 0;
+}
+.faq dt {
+  margin-top: 40px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.3;
+}
+.faq dt:first-child {
+  margin-top: 0;
+}
+.faq dd {
+  margin: 8px 0 0;
+}
+
+.colophon {
+  margin-top: clamp(120px, 20vh, 200px);
+}
+
+@media (max-width: 940px) {
+  .guide-head,
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-head .lede {
+    grid-column: 1;
+    padding-top: 28px;
+  }
+  .way {
+    display: none;
+  }
+  .chapter-head {
+    position: static;
+    margin-bottom: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* a row's cells under each other */
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table,
+  tbody,
+  tr,
+  td,
+  td:first-child {
+    display: block;
+    width: auto;
+  }
+  tr {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--raised);
+  }
+  td {
+    padding: 0;
+    border: 0;
+  }
+  td + td {
+    margin-top: 4px;
+  }
+}

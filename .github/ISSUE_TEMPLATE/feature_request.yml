@@ -1,0 +1,23 @@
+name: Idea
+description: Something you'd like the integration or a card to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you'd like
+      description: What it would read, show or do.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What you're trying to keep an eye on, and where Host Pulse falls short today.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A sketch, a screenshot, or another tool that does it well.

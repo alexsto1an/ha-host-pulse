@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Set up Host Pulse</title>
+    <meta
+      name="description"
+      content="How to set up Host Pulse in Home Assistant: run Glances on your machines, install the integration, add the machines and put the cards on a dashboard."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Set up Host Pulse" />
+    <meta
+      property="og:description"
+      content="Run Glances, install Host Pulse, add your machines and cards."
+    />
+    <meta property="og:url" content="https://alexsto1an.github.io/ha-host-pulse/setup/" />
+    <meta property="og:image" content="https://alexsto1an.github.io/ha-host-pulse/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#06080a" />
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <link rel="stylesheet" href="../demo.css" />
+    <link rel="stylesheet" href="./setup.css" />
+  </head>
+  <body>
+    <a class="skip" href="#glances">Skip to the guide</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="wordmark" href="../" aria-label="Host Pulse, to the demo">
+          <img src="../icon.svg" alt="" width="26" height="26" />
+          <span>Host Pulse</span>
+        </a>
+        <nav class="topnav" aria-label="On this page">
+          <a href="#glances">Glances</a>
+          <a href="#install">Install</a>
+          <a href="#machines">Machines</a>
+          <a href="#cards">Cards</a>
+          <a href="#troubleshooting">Troubleshooting</a>
+        </nav>
+        <div class="topbar-actions">
+          <a class="button quiet" href="https://github.com/alexsto1an/ha-host-pulse">GitHub</a>
+          <a class="button" href="../">Live demo</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="page">
+      <main class="guide" id="guide">
+        <div class="glow" id="glow" aria-hidden="true"></div>
+        <svg class="way" id="way" aria-hidden="true">
+          <path class="way-ahead" />
+          <path class="way-done" />
+          <g class="way-lamp">
+            <circle r="7.5" />
+            <circle r="5" />
+            <circle r="2" />
+          </g>
+        </svg>
+        <header class="guide-head">
+          <h1 class="headline">From nothing to a dashboard.</h1>
+          <p class="lede">You need Home Assistant 2026.10 or later, and a machine to watch.</p>
+        </header>
+
+        <section class="chapter" id="glances" aria-labelledby="glances-title">
+          <div class="chapter-head">
+            <span class="chapter-number" aria-hidden="true">1</span>
+            <h2 id="glances-title">Run Glances on each machine</h2>
+          </div>
+          <div class="chapter-text">
+            <p>
+              <a href="https://github.com/nicolargo/glances">Glances</a> is a small open source
+              program that reads a machine and answers over the network. Host Pulse asks it. It runs
+              on Linux, Windows and macOS, and on most NAS systems in Docker. Host Pulse works with
+              versions 4 and 5.
+            </p>
+            <p class="note">
+              An agent made for Host Pulse is on the way, for machines where you want more than
+              Glances gives. Glances stays supported.
+            </p>
+
+            <h3>In Docker</h3>
+            <p>
+              The usual way on a server or a NAS. Save this as <code>compose.yml</code> and run
+              <code>docker compose up -d</code>.
+            </p>
+            <pre><code>services:
+  glances:
+    image: nicolargo/glances:latest-full
+    restart: unless-stopped
+    pid: host
+    network_mode: host
+    environment:
+      GLANCES_OPT: "-w -B 0.0.0.0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro</code></pre>
+            <ul>
+              <li>
+                <code>pid: host</code> and <code>network_mode: host</code> let Glances see the
+                machine and not only its own container.
+              </li>
+              <li>
+                <p>
+                  The Docker socket is what lets it list your containers. Leave it out if you don't
+                  want that.
+                </p>
+                <p>For Podman or LXD, add the line for the one you have:</p>
+                <pre><code>      # Podman
+      - /run/podman/podman.sock:/run/podman/podman.sock:ro
+      # LXD
+      - /var/snap/lxd/common/lxd/unix.socket:/var/snap/lxd/common/lxd/unix.socket:ro</code></pre>
+                <p>
+                  Podman's socket has to be on:
+                  <code>sudo systemctl enable --now podman.socket</code>. If you run Podman without
+                  root, start its line with <code>/run/user/1000/podman/podman.sock</code>, with
+                  your own user id, and turn the socket on with
+                  <code>systemctl --user enable --now podman.socket</code>. For Glances 4, end the
+                  line with <code>/run/user/1000/podman/podman.sock:ro</code>. LXD needs Glances
+                  4.5.3 or later, and its line is for the snap version.
+                </p>
+              </li>
+              <li>
+                <code>-B 0.0.0.0</code> lets other machines ask. Glances 5 answers only on the
+                machine itself without it. The line works for versions 4 and 5.
+              </li>
+            </ul>
+
+            <h3>Installed on the machine</h3>
+            <p>
+              Install it as
+              <a href="https://glances.readthedocs.io/en/latest/install.html">Glances' own guide</a>
+              says for your system, with its web server, then start it as a server:
+            </p>
+            <div class="pair">
+              <div>
+                <p class="pair-name">Glances 4</p>
+                <pre><code>glances -w</code></pre>
+              </div>
+              <div>
+                <p class="pair-name">Glances 5</p>
+                <pre><code>glances -s -B 0.0.0.0</code></pre>
+              </div>
+            </div>
+            <p>
+              Set it up to start with the machine, as a service, so it is there after a restart.
+            </p>
+
+            <h3>Check it</h3>
+            <p>
+              From another computer, open <code>http://&lt;the machine's address&gt;:61208</code> in
+              a browser. Glances' own page should come up. If it doesn't, Host Pulse won't reach it
+              either: see <a href="#troubleshooting">troubleshooting</a>.
+            </p>
+            <p class="note">
+              Glances shows a lot about a machine to anyone who can reach it. Keep it on your home
+              network, and give it a password if others share that network:
+              <a href="https://glances.readthedocs.io/en/latest/quickstart.html"
+                >Glances' documentation</a
+              >
+              says how for your version.
+            </p>
+          </div>
+        </section>
+
+        <section class="chapter" id="install" aria-labelledby="install-title">
+          <div class="chapter-head">
+            <span class="chapter-number" aria-hidden="true">2</span>
+            <h2 id="install-title">Install Host Pulse</h2>
+          </div>
+          <div class="chapter-text">
+            <p>
+              The integration brings its five cards with it. There is no dashboard resource to add,
+              and nothing else to install.
+            </p>
+
+            <h3>From the Marketplace</h3>
+            <p>Home Assistant 2026.11 and later.</p>
+            <ol>
+              <li>
+                <a
+                  href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=alexsto1an&repository=ha-host-pulse&category=integration"
+                  >Open Host Pulse in your Marketplace</a
+                >, or go to <strong>Settings → Marketplace</strong> and search for
+                <strong>Host Pulse</strong>. If it isn't in the list yet, select
+                <strong>Add from link</strong> (top right), enter
+                <code>alexsto1an/ha-host-pulse</code> and select <strong>Add</strong>. Adding from a
+                link needs a GitHub connection, which the Marketplace asks for.
+              </li>
+              <li>
+                Select <strong>Install</strong>, check the version, and select
+                <strong>Install</strong> again.
+              </li>
+              <li>Restart Home Assistant.</li>
+            </ol>
+
+            <h3>With HACS</h3>
+            <p>Home Assistant before 2026.11.</p>
+            <ol>
+              <li>
+                In HACS, search for <strong>Host Pulse</strong>. If it isn't in the list yet, select
+                ⋮ → <strong>Custom repositories</strong>, paste
+                <code>https://github.com/alexsto1an/ha-host-pulse</code> and pick the type
+                <strong>Integration</strong>.
+              </li>
+              <li>Open Host Pulse and select <strong>Download</strong>.</li>
+              <li>Restart Home Assistant.</li>
+            </ol>
+
+            <h3>By hand</h3>
+            <ol>
+              <li>
+                Download <code>host_pulse.zip</code> from the
+                <a href="https://github.com/alexsto1an/ha-host-pulse/releases/latest"
+                  >latest release</a
+                >.
+              </li>
+              <li>
+                Unpack it into <code>config/custom_components/host_pulse/</code>, so that
+                <code>manifest.json</code> sits right in that folder.
+              </li>
+              <li>Restart Home Assistant.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="chapter" id="machines" aria-labelledby="machines-title">
+          <div class="chapter-head">
+            <span class="chapter-number" aria-hidden="true">3</span>
+            <h2 id="machines-title">Add your machines</h2>
+          </div>
+          <div class="chapter-text">
+            <ol>
+              <li>
+                <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=host_pulse"
+                  >Start adding one</a
+                >, or open <strong>Settings → Devices &amp; services → Add integration</strong> and
+                search for Host Pulse.
+              </li>
+              <li>
+                Give the machine's name or IP address. The port is 61208 unless you changed it.
+                Username and password only if you gave Glances a password.
+              </li>
+              <li>
+                Pick the sensors you want. Only what you pick becomes an entity in Home Assistant,
+                and you can change it later with <strong>Configure</strong>. The cards show
+                everything either way, so for a dashboard alone you can pick none.
+              </li>
+            </ol>
+            <p>Do this once per machine.</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Sensors</th>
+                  <th>What you can pick</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>The machine</td>
+                  <td>
+                    Processor, memory and swap use, load, download and upload, disk reads and
+                    writes, when it started, how many processes and running containers
+                  </td>
+                </tr>
+                <tr>
+                  <td>Disks</td>
+                  <td>How full, free, used and size, for the disks you choose</td>
+                </tr>
+                <tr>
+                  <td>Temperatures, fans and batteries</td>
+                  <td>Any probe the machine reports</td>
+                </tr>
+                <tr>
+                  <td>Graphics cards</td>
+                  <td>Load, memory and temperature for each</td>
+                </tr>
+                <tr>
+                  <td>Network interfaces</td>
+                  <td>Download and upload for each</td>
+                </tr>
+                <tr>
+                  <td>Containers</td>
+                  <td>Processor and memory for each</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Sensors change once a minute at most, on purpose: that keeps your history and
+              automations free of noise. The cards don't use them. They get their own live feed from
+              the machine, every two seconds while one is on screen. Use sensors for automations and
+              history: a notification when a disk passes 90%, a fan that follows a temperature.
+            </p>
+          </div>
+        </section>
+
+        <section class="chapter" id="cards" aria-labelledby="cards-title">
+          <div class="chapter-head">
+            <span class="chapter-number" aria-hidden="true">4</span>
+            <h2 id="cards-title">Add the cards</h2>
+          </div>
+          <div class="chapter-text">
+            <p>
+              Edit a dashboard, select <strong>Add card</strong> and search for Host Pulse. Each
+              card has a visual editor that offers what your machines have.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Card</th>
+                  <th>Shows</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Host Pulse <code>custom:host-pulse-card</code></td>
+                  <td>One machine in detail</td>
+                </tr>
+                <tr>
+                  <td>Host Pulse Fleet <code>custom:host-pulse-fleet-card</code></td>
+                  <td>All machines, a row each, trouble first</td>
+                </tr>
+                <tr>
+                  <td>Host Pulse Containers <code>custom:host-pulse-containers-card</code></td>
+                  <td>What runs in Docker, Podman or LXD, and what stopped</td>
+                </tr>
+                <tr>
+                  <td>Host Pulse Events <code>custom:host-pulse-events-card</code></td>
+                  <td>What happened, and for how long</td>
+                </tr>
+                <tr>
+                  <td>Host Pulse UPS <code>custom:host-pulse-ups-card</code></td>
+                  <td>A UPS: its charge, the time left and the machines it feeds</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>With one machine, this is a whole card:</p>
+            <pre><code>type: custom:host-pulse-card</code></pre>
+            <p>
+              The <a href="../">live demo</a> shows each card's YAML as you change it, and the
+              <a href="https://github.com/alexsto1an/ha-host-pulse#options">README</a> lists every
+              option.
+            </p>
+          </div>
+        </section>
+
+        <section class="chapter" id="troubleshooting" aria-labelledby="troubleshooting-title">
+          <div class="chapter-head">
+            <h2 id="troubleshooting-title">Troubleshooting</h2>
+          </div>
+          <div class="chapter-text">
+            <dl class="faq">
+              <dt>“Nothing answers there”</dt>
+              <dd>
+                Open <code>http://&lt;address&gt;:61208</code> from another computer. If that fails
+                too: Glances isn't running as a server, a firewall blocks the port, or (Glances 5)
+                it was started without <code>-B 0.0.0.0</code>. In Docker without
+                <code>network_mode: host</code>, publish the port with
+                <code>ports: ["61208:61208"]</code>.
+              </dd>
+              <dt>“Something answers there, but it isn't Glances 4 or 5”</dt>
+              <dd>
+                Another service uses that port, or Glances is version 3 or older. Update Glances.
+              </dd>
+              <dt>“Glances refused the username or password”</dt>
+              <dd>Glances' username is <code>glances</code> unless you set another one.</dd>
+              <dt>The cards aren't in the card picker</dt>
+              <dd>
+                Restart Home Assistant after installing, then reload the browser tab. In the
+                Companion app, reset the frontend cache from the app's settings.
+              </dd>
+              <dt>No containers</dt>
+              <dd>
+                Glances needs the Docker socket (see the compose file above) and an image that
+                includes container support, such as <code>latest-full</code>.
+              </dd>
+              <dt>No temperatures</dt>
+              <dd>
+                Glances reports what the machine's sensors give it. In Docker and in virtual
+                machines there are often none. On Linux, <code>sensors</code> on the machine shows
+                what there is.
+              </dd>
+              <dt>The machine in the card is only the container</dt>
+              <dd>
+                Without <code>pid: host</code> Glances sees its own processes only, and without
+                <code>network_mode: host</code> its own network.
+              </dd>
+              <dt>Something else</dt>
+              <dd>
+                <a href="https://github.com/alexsto1an/ha-host-pulse/issues/new/choose"
+                  >Open an issue</a
+                >
+                with the lines from <strong>Settings → System → Logs</strong> that mention
+                <code>host_pulse</code>.
+              </dd>
+            </dl>
+          </div>
+        </section>
+      </main>
+
+      <footer class="colophon">
+        <p>
+          Host Pulse is free and open source, under the MIT license.
+          <a href="https://github.com/alexsto1an/ha-host-pulse">Source on GitHub</a> ·
+          <a href="../">Live demo</a>
+        </p>
+        <p>Not affiliated with Home Assistant or Glances.</p>
+      </footer>
+    </div>
+    <script type="module" src="./setup.ts"></script>
+  </body>
+</html>

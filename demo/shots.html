@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Host Pulse: pictures</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="./themes.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <style>
+      body {
+        min-height: 0;
+      }
+      #shot {
+        display: grid;
+        gap: 20px;
+        align-items: start;
+        padding: 36px;
+      }
+      #shot .screen {
+        padding: 18px;
+        box-shadow: 0 0 0 1px var(--high);
+      }
+      #shot .stack {
+        display: grid;
+        gap: 16px;
+      }
+      #shot iframe {
+        display: block;
+        width: 1440px;
+        height: 756px;
+        border: 0;
+        transform: scale(calc(1200 / 1440));
+        transform-origin: 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="shot"></div>
+    <script type="module" src="./shots.ts"></script>
+  </body>
+</html>

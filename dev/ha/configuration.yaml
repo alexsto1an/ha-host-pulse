@@ -1,0 +1,13 @@
+default_config:
+
+homeassistant:
+  auth_providers:
+    - type: trusted_networks
+      trusted_networks: [172.16.0.0/12, 192.168.0.0/16, 127.0.0.1]
+      allow_bypass_login: true
+    - type: homeassistant
+
+logger:
+  default: warning
+  logs:
+    custom_components.host_pulse: debug

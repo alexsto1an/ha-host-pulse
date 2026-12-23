@@ -1,0 +1,6 @@
+custom_components/host_pulse/frontend/
+.venv/
+.hass_dev/
+package-lock.json
+_site/
+docs/brand/proposals/

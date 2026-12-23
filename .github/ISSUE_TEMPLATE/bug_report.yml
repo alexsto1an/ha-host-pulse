@@ -1,0 +1,72 @@
+name: Bug report
+description: Something in the integration or on a card doesn't work, or doesn't look right.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting it. The more of this you fill in, the sooner it's fixed.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected to see.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      description: The steps, and what the machine was doing if it matters.
+      placeholder: |
+        1. Add a machine that runs Glances 5 in Docker
+        2. Open the Containers card
+        3. A container that runs shows as stopped
+  - type: input
+    id: version
+    attributes:
+      label: Host Pulse version
+      description: Settings → Devices & services → Host Pulse, or the Marketplace.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: ha-version
+    attributes:
+      label: Home Assistant version
+      description: Settings → About.
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+  - type: input
+    id: glances
+    attributes:
+      label: Glances version, and how it runs
+      description: The device page of the machine shows the version.
+      placeholder: Glances 5.0.0 in Docker on Debian 13, Glances 4.5 as a service on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or app
+      description: For something a card shows. Where you see it, and on what device.
+      placeholder: Chrome 142 on Windows, the Companion app on an iPhone
+  - type: textarea
+    id: config
+    attributes:
+      label: The card's YAML
+      description: In the card's editor, select ⋮ → Edit in YAML, and paste it here.
+      render: yaml
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot or recording
+      description: Drag it in here.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >-
+        Settings → System → Logs, the lines that mention host_pulse. For something a card shows,
+        the lines in the browser's console that mention it.
+      render: text

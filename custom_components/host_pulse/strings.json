@@ -1,0 +1,238 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Where is Glances?",
+        "description": "Glances has to run as a server on the machine: `glances -w` for version 4, `glances -s -B 0.0.0.0` for version 5.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "username": "Username",
+          "password": "Password",
+          "ssl": "Uses HTTPS",
+          "verify_ssl": "Check the certificate"
+        },
+        "data_description": {
+          "host": "The machine's name or IP address.",
+          "port": "Usually {port}.",
+          "username": "Only if Glances has a password. Left empty: {username}."
+        }
+      },
+      "sensors": {
+        "title": "Which sensors do you want?",
+        "description": "Only what you pick here is added to Home Assistant, and you can change it later. The card shows everything either way.",
+        "data": {
+          "name": "Name",
+          "machine": "The machine",
+          "disks": "Disks",
+          "disk_readings": "For each disk",
+          "probes": "Temperatures, fans and batteries",
+          "gpus": "Graphics cards",
+          "interfaces": "Single network interfaces",
+          "containers": "Containers",
+          "ups": "Its UPS",
+          "show_all": "List everything Glances reports"
+        },
+        "data_description": {
+          "gpus": "Load, memory and temperature for each.",
+          "interfaces": "Download and upload for each. The machine's total is in the first list.",
+          "containers": "Processor and memory for each.",
+          "ups": "The unit that feeds this machine, from the NUT integration. The cards then show its battery, and when the power was out.",
+          "show_all": "{hidden} are normally left out: the same disk seen twice, container layers and virtual networks. Turn this on and submit to choose from those too."
+        }
+      },
+      "reconfigure": {
+        "title": "Where is Glances?",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "username": "Username",
+          "password": "Password",
+          "ssl": "Uses HTTPS",
+          "verify_ssl": "Check the certificate"
+        },
+        "data_description": {
+          "password": "Left empty, the saved one is kept while the host stays the same."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Glances",
+        "description": "Glances on {name} refused the saved password.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nothing answers there. Check the address and port, and that Glances runs as a server that other machines can reach.",
+      "invalid_auth": "Glances refused the username or password.",
+      "wrong_version": "Something answers there, but it isn't Glances 4 or 5."
+    },
+    "abort": {
+      "already_configured": "This machine is already set up.",
+      "reauth_successful": "Signed in again.",
+      "reconfigure_successful": "Saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Which sensors do you want?",
+        "description": "Sensors you take away here are removed from Home Assistant.",
+        "data": {
+          "machine": "The machine",
+          "disks": "Disks",
+          "disk_readings": "For each disk",
+          "probes": "Temperatures, fans and batteries",
+          "gpus": "Graphics cards",
+          "interfaces": "Single network interfaces",
+          "containers": "Containers",
+          "ups": "Its UPS",
+          "show_all": "List everything Glances reports"
+        },
+        "data_description": {
+          "gpus": "Load, memory and temperature for each.",
+          "interfaces": "Download and upload for each. The machine's total is in the first list.",
+          "containers": "Processor and memory for each.",
+          "ups": "The unit that feeds this machine, from the NUT integration. The cards then show its battery, and when the power was out.",
+          "show_all": "{hidden} are normally left out: the same disk seen twice, container layers and virtual networks. Turn this on and submit to choose from those too."
+        }
+      }
+    },
+    "abort": {
+      "cannot_connect": "Nothing answers there. Check the address and port, and that Glances runs as a server that other machines can reach.",
+      "invalid_auth": "Glances refused the username or password.",
+      "wrong_version": "Something answers there, but it isn't Glances 4 or 5."
+    }
+  },
+  "selector": {
+    "machine": {
+      "options": {
+        "cpu": "Processor use",
+        "memory": "Memory use",
+        "memory_used": "Memory used, in GiB",
+        "swap": "Swap use",
+        "load_1": "Load, 1 minute",
+        "load_5": "Load, 5 minutes",
+        "load_15": "Load, 15 minutes",
+        "download": "Download",
+        "upload": "Upload",
+        "disk_read": "Read from disks",
+        "disk_write": "Written to disks",
+        "started": "Started at",
+        "processes": "Number of processes",
+        "containers_running": "Number of running containers"
+      }
+    },
+    "disk_readings": {
+      "options": {
+        "percent": "How full it is",
+        "free": "Free space",
+        "used": "Used space",
+        "size": "Size"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cpu": {
+        "name": "Processor use"
+      },
+      "memory": {
+        "name": "Memory use"
+      },
+      "memory_used": {
+        "name": "Memory used"
+      },
+      "swap": {
+        "name": "Swap use"
+      },
+      "load_1": {
+        "name": "Load 1 minute"
+      },
+      "load_5": {
+        "name": "Load 5 minutes"
+      },
+      "load_15": {
+        "name": "Load 15 minutes"
+      },
+      "download": {
+        "name": "Download"
+      },
+      "upload": {
+        "name": "Upload"
+      },
+      "disk_read": {
+        "name": "Disk read"
+      },
+      "disk_write": {
+        "name": "Disk write"
+      },
+      "started": {
+        "name": "Started"
+      },
+      "processes": {
+        "name": "Processes"
+      },
+      "containers_running": {
+        "name": "Containers running"
+      },
+      "system_disk_percent": {
+        "name": "System disk use"
+      },
+      "system_disk_free": {
+        "name": "System disk free"
+      },
+      "system_disk_used": {
+        "name": "System disk used"
+      },
+      "system_disk_size": {
+        "name": "System disk size"
+      },
+      "disk_percent": {
+        "name": "{item} use"
+      },
+      "disk_free": {
+        "name": "{item} free"
+      },
+      "disk_used": {
+        "name": "{item} used"
+      },
+      "disk_size": {
+        "name": "{item} size"
+      },
+      "interface_rx": {
+        "name": "{item} download"
+      },
+      "interface_tx": {
+        "name": "{item} upload"
+      },
+      "probe_temperature": {
+        "name": "{item} temperature"
+      },
+      "probe_fan": {
+        "name": "{item} speed"
+      },
+      "probe_battery": {
+        "name": "{item} charge"
+      },
+      "gpu_percent": {
+        "name": "{item} use"
+      },
+      "gpu_memory": {
+        "name": "{item} memory use"
+      },
+      "gpu_temperature": {
+        "name": "{item} temperature"
+      },
+      "container_cpu": {
+        "name": "{item} processor use"
+      },
+      "container_memory": {
+        "name": "{item} memory used"
+      }
+    }
+  }
+}

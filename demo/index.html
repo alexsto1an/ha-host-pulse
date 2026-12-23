@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Host Pulse: your machines, live in Home Assistant</title>
+    <meta
+      name="description"
+      content="A Home Assistant integration and five cards for the machines you run. The cards are fed live, straight from each machine's API; the sensors you pick update once a minute. Try them here on sample machines."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Host Pulse: your machines, live in Home Assistant" />
+    <meta
+      property="og:description"
+      content="Live cards fed straight from your machines, and calm sensors for history. Try them in your browser on sample machines."
+    />
+    <meta property="og:url" content="https://alexsto1an.github.io/ha-host-pulse/" />
+    <meta property="og:image" content="https://alexsto1an.github.io/ha-host-pulse/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#06080a" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./themes.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./home.css" />
+    <script>
+      // The room is dark until the line has crossed it; never for longer than this
+      if (
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        document.visibilityState === "visible" &&
+        !location.hash
+      ) {
+        document.documentElement.classList.add("opening");
+        setTimeout(() => document.documentElement.classList.remove("opening"), 4000);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#machine">Skip to the cards</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="wordmark" href="#machine" aria-label="Host Pulse, to the top">
+          <img src="./icon.svg" alt="" width="26" height="26" />
+          <span>Host Pulse</span>
+        </a>
+        <nav class="topnav" aria-label="On this page">
+          <a href="#machine">One machine</a>
+          <a href="#fleet">All of them</a>
+          <a href="#containers">Containers</a>
+          <a href="#ups">Power</a>
+          <a href="#events">What happened</a>
+          <a href="#dashboard">Together</a>
+          <a href="#setup">Set up</a>
+        </nav>
+        <div class="topbar-actions">
+          <a class="button quiet" href="https://github.com/alexsto1an/ha-host-pulse">GitHub</a>
+          <a class="button" href="./setup/">Install</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="page">
+      <main>
+        <section class="hero" id="machine" aria-labelledby="title">
+          <div class="glow" id="hero-glow" aria-hidden="true"></div>
+          <canvas class="line" id="hero-line" aria-hidden="true"></canvas>
+          <div class="wrap hero-grid">
+            <div class="hero-top">
+              <h1 class="headline" id="title">Your machines,<br />live.</h1>
+            </div>
+            <div class="hero-low">
+              <p class="lede rise">
+                A Home Assistant integration for the servers, NAS boxes and computers you run. Today
+                it reads them through <a href="https://github.com/nicolargo/glances">Glances</a>,
+                with API&nbsp;v4&nbsp;or&nbsp;v5.
+              </p>
+              <p class="lede rise">
+                Its cards show live data, straight from each machine. You also get Home Assistant
+                sensors, only the ones you pick, for history and automations.
+              </p>
+              <div class="actions rise">
+                <a class="button large" href="./setup/">Install</a>
+                <a class="button large quiet" href="#fleet">Break something</a>
+              </div>
+            </div>
+            <div class="hero-card" id="machine-card" data-theme="dark">
+              <noscript><p class="small">The live cards need JavaScript.</p></noscript>
+            </div>
+            <div class="hero-tools rise">
+              <p class="small">
+                These are the real cards on made-up machines. Tap a number and it moves up to the
+                graph. Tap “What's running” for containers and processes.
+              </p>
+              <div class="tools">
+                <div class="segments" id="machines" role="group" aria-label="Machine"></div>
+                <div class="colours" role="group" aria-label="Colour">
+                  <div class="dots" id="colours"></div>
+                  <span class="colour-name" id="colour-name" aria-hidden="true"></span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" role="switch" id="unplug" />
+                  <span class="track" aria-hidden="true"></span>
+                  <span id="unplug-label">Unplug Atlas</span>
+                </label>
+                <details class="yaml">
+                  <summary>This card's YAML</summary>
+                  <pre><code id="machine-yaml"></code></pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="rewind" data-under="machine" aria-labelledby="rewind-title">
+          <div class="rewind-light" aria-hidden="true">
+            <div class="glow" id="rewind-glow"></div>
+          </div>
+          <div class="rewind-stage">
+            <div class="wrap rewind-grid">
+              <div class="rewind-words">
+                <h2 class="title" id="rewind-title">
+                  <span class="rewind-name">Look back.</span>
+                  <span class="rewind-clock" id="rewind-clock" aria-hidden="true">Now</span>
+                </h2>
+                <p class="lede">
+                  <span class="rewind-how">Scroll, and every number goes back with the line.</span>
+                  On your dashboard, point at the graph, drag along it or use the arrow keys. It
+                  reaches two minutes back, and what isn't kept for that moment is dimmed.
+                </p>
+              </div>
+              <div class="rewind-card" id="rewind-card" data-theme="dark"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="scene fleet" id="fleet" aria-labelledby="fleet-title">
+          <div class="wrap">
+            <h2 class="title act" id="fleet-title">
+              <label class="break">
+                <input type="checkbox" role="switch" id="fleet-unplug" />
+                <span class="track" aria-hidden="true"></span>
+                <span>Unplug Wren.</span>
+              </label>
+              <span class="then">It moves up at once.</span>
+            </h2>
+            <div class="fleet-grid">
+              <div class="words">
+                <p class="lede">
+                  A row per machine, with the numbers you pick and a small graph. One that is
+                  offline, hot, or out of memory or disk space goes to the top at once, and back
+                  half a minute after it ended.
+                </p>
+                <p class="lede">Being busy isn't trouble. Tap a machine for its full card.</p>
+                <div class="tools">
+                  <div class="segments" id="fleet-views" role="group" aria-label="View"></div>
+                  <details class="yaml">
+                    <summary>This card's YAML</summary>
+                    <pre><code id="fleet-yaml"></code></pre>
+                  </details>
+                </div>
+              </div>
+              <div class="slot" id="fleet-card" data-theme="dark"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="scene containers" id="containers" aria-labelledby="containers-title">
+          <div class="wrap containers-grid">
+            <div class="slot" id="containers-card" data-theme="dark"></div>
+            <div class="words">
+              <h2 class="title act" id="containers-title">
+                <label class="break">
+                  <input type="checkbox" role="switch" id="stop-caddy" />
+                  <span class="track" aria-hidden="true"></span>
+                  <span>Stop caddy.</span>
+                </label>
+                <span class="then">It isn't forgotten.</span>
+              </h2>
+              <p class="lede">
+                What runs in Docker, Podman or LXD on your machines. Host Pulse remembers a
+                container that was running, so one that stopped stays in the list, at the top, with
+                how long ago.
+              </p>
+              <p class="lede">
+                So does one that is unhealthy, keeps restarting or is almost out of its memory.
+              </p>
+              <div class="tools">
+                <div class="segments" id="containers-views" role="group" aria-label="View"></div>
+                <details class="yaml">
+                  <summary>This card's YAML</summary>
+                  <pre><code id="containers-yaml"></code></pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="scene power" id="ups" aria-labelledby="ups-title">
+          <div class="blackout" aria-hidden="true"></div>
+          <div class="wrap power-stage">
+            <h2 class="title act" id="ups-title">
+              <label class="break">
+                <input type="checkbox" role="switch" id="cut-power" />
+                <span class="track" aria-hidden="true"></span>
+                <span>Cut the power.</span>
+              </label>
+              <span class="then">The battery takes over.</span>
+            </h2>
+            <div class="power-row" data-theme="dark">
+              <div class="slot fed" id="fed-atlas"></div>
+              <div class="slot" id="ups-card"></div>
+              <div class="slot fed" id="fed-juniper"></div>
+            </div>
+            <div class="power-words">
+              <p class="lede">
+                With a UPS in Home Assistant through the NUT integration, tell each machine which
+                unit feeds it. Its card shows the battery and any alarm, and the UPS card shows the
+                unit by itself: its charge, the time left, the load, its voltages and the machines
+                it feeds.
+              </p>
+              <div class="tools">
+                <details class="yaml">
+                  <summary>This card's YAML</summary>
+                  <pre><code id="ups-yaml"></code></pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="scene events" id="events" aria-labelledby="events-title">
+          <div class="wrap events-grid">
+            <div class="words">
+              <h2 class="title" id="events-title">What happened while you weren't looking.</h2>
+              <p class="lede">
+                Day by day, and first what still goes on: a machine that was off or restarted, a
+                container that stopped, a disk that filled up, an hour of running hot. Each thing is
+                there once, with how long it lasted. Host Pulse keeps 30 days.
+              </p>
+              <div class="tools">
+                <div class="segments" id="events-views" role="group" aria-label="View"></div>
+                <details class="yaml">
+                  <summary>This card's YAML</summary>
+                  <pre><code id="events-yaml"></code></pre>
+                </details>
+              </div>
+              <div class="broken">
+                <p class="broken-words" id="broken" role="status" tabindex="-1"></p>
+                <button class="button" type="button" id="mend" hidden>Put it all back</button>
+              </div>
+            </div>
+            <div class="slot" id="events-card" data-theme="dark"></div>
+          </div>
+        </section>
+
+        <section class="scene together" id="dashboard" aria-labelledby="dashboard-title">
+          <div class="wrap">
+            <div class="together-head">
+              <h2 class="title" id="dashboard-title">Five cards.<br />Your theme.</h2>
+              <div class="together-words">
+                <p class="lede">
+                  They share one feed per machine, so a dashboard full of them asks each machine
+                  once.
+                </p>
+                <div class="segments" id="themes" role="group" aria-label="Theme"></div>
+              </div>
+            </div>
+          </div>
+          <div class="screen board" id="board" data-theme="light"></div>
+        </section>
+
+        <section class="scene feeds" data-under="dashboard" aria-labelledby="feeds-title">
+          <div class="wrap">
+            <h2 class="title" id="feeds-title">Live to look at.<br />Calm to keep.</h2>
+          </div>
+          <div class="feeds-picture">
+            <canvas id="feeds-lines" aria-hidden="true"></canvas>
+            <div class="wrap feeds-names">
+              <p>
+                <strong>On the card</strong> every two seconds while you look, from the machine's
+                API and not from a sensor.
+              </p>
+              <p>
+                <strong>In your history</strong> once a minute, so it stays clean, and only the
+                readings you pick.
+              </p>
+            </div>
+          </div>
+          <div class="wrap feeds-facts">
+            <p class="lede">
+              <strong>One install.</strong> The integration brings the cards with it. There is no
+              dashboard resource to add.
+            </p>
+            <p class="lede">
+              <strong>Its own agent, soon.</strong> Host Pulse reads Glances today. An agent made
+              for it, with more to show, is on the way.
+            </p>
+          </div>
+        </section>
+
+        <section class="scene setup" id="setup" aria-labelledby="setup-title">
+          <div class="wrap">
+            <h2 class="title" id="setup-title">Set it up.<br />Then just look.</h2>
+            <ol class="steps">
+              <li>
+                <h3><a href="./setup/#glances">Run Glances on each machine</a></h3>
+                <p>
+                  <a href="https://github.com/nicolargo/glances">Glances</a> is the small server
+                  that reads the machine. Version 4 or 5, in Docker or installed, on Linux, Windows
+                  or macOS.
+                </p>
+              </li>
+              <li>
+                <h3><a href="./setup/#install">Install Host Pulse</a></h3>
+                <p>
+                  From the Marketplace in Home Assistant 2026.11 and later, with HACS before that,
+                  or by hand.
+                </p>
+              </li>
+              <li>
+                <h3><a href="./setup/#machines">Add your machines</a></h3>
+                <p>Give each machine's address and pick the sensors you want.</p>
+              </li>
+              <li>
+                <h3><a href="./setup/#cards">Add the cards</a></h3>
+                <p>Edit a dashboard and search the card picker for Host Pulse.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="finish">
+            <div class="glow" id="finish-glow" aria-hidden="true"></div>
+            <canvas class="line" id="finish-line" aria-hidden="true"></canvas>
+            <div class="wrap finish-row">
+              <div class="finish-buttons">
+                <a class="button large" id="finish" href="./setup/">Open the setup guide</a>
+                <a
+                  class="button large quiet"
+                  href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=alexsto1an&repository=ha-host-pulse&category=integration"
+                  >Open in your Marketplace</a
+                >
+              </div>
+              <p class="small">Needs Home Assistant 2026.10 or later, and Glances 4 or 5.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="colophon">
+        <p>
+          Host Pulse is free and open source, under the MIT license.
+          <a href="https://github.com/alexsto1an/ha-host-pulse">Source on GitHub</a> ·
+          <a href="https://github.com/alexsto1an/ha-host-pulse/issues">Report a problem</a> ·
+          <a href="./setup/">Setup guide</a>
+        </p>
+        <p>
+          Not affiliated with Home Assistant or Glances. Everything on this page is sample data,
+          made up in your browser.
+        </p>
+      </footer>
+    </div>
+    <script type="module" src="./demo.ts"></script>
+  </body>
+</html>

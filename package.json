@@ -1,0 +1,51 @@
+{
+  "name": "host-pulse",
+  "version": "1.0.0",
+  "description": "A Home Assistant integration for the servers, NAS boxes and computers you run: live cards, and only the sensors you pick. Reads Glances.",
+  "type": "module",
+  "license": "MIT",
+  "author": "alexsto1an",
+  "keywords": [
+    "home-assistant",
+    "hacs",
+    "custom-integration",
+    "lovelace",
+    "glances",
+    "system-monitor",
+    "docker",
+    "homelab"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alexsto1an/ha-host-pulse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alexsto1an/ha-host-pulse/issues"
+  },
+  "homepage": "https://alexsto1an.github.io/ha-host-pulse/",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "demo": "vite build --config vite.demo.config.ts",
+    "demo:dev": "vite --config vite.demo.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.1",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.9",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.71.1",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
+  }
+}

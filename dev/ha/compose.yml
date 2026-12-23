@@ -1,0 +1,27 @@
+# A real Home Assistant with the integration, beside Glances 4 and 5:
+#   docker compose -f dev/ha/compose.yml up -d     then http://localhost:18124
+# Reachable from this computer only. Nobody has to sign in after the first user is made.
+name: host-pulse-dev
+
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.10.0
+    ports: ["127.0.0.1:18124:8123"]
+    volumes:
+      - ../../.hass_dev:/config
+      - ./configuration.yaml:/config/configuration.yaml:ro
+      - ../../custom_components/host_pulse:/config/custom_components/host_pulse:ro
+
+  glances4:
+    image: nicolargo/glances:4.5.10-full
+    hostname: demo4
+    pid: host
+    environment: { GLANCES_OPT: "-w" }
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+
+  glances5:
+    image: nicolargo/glances:5.0.0-full
+    hostname: demo5
+    pid: host
+    environment: { GLANCES_OPT: "-s -B 0.0.0.0" }
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]

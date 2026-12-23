@@ -1,0 +1,943 @@
+/* The demo page. */
+
+.line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* one machine */
+
+.hero {
+  position: relative;
+  padding: var(--bar) 0 calc(var(--section) * 0.7);
+  /* where the card is, and where its graph is in it: the words leave the line its room */
+  --drop: clamp(56px, 13vh, 140px);
+  --graph-top: 169px;
+  --graph: 108px;
+}
+.hero .line {
+  z-index: 1;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  grid-template-rows: calc(var(--drop) + var(--graph-top) - 8px) auto 1fr;
+  column-gap: clamp(40px, 5vw, 80px);
+}
+.hero-top {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  container-type: inline-size;
+}
+.hero-low {
+  padding-top: calc(var(--graph) + 44px);
+}
+.hero-low .lede + .lede {
+  margin-top: 0.7em;
+}
+.hero-card {
+  grid-area: 1 / 2 / 4 / 3;
+  min-height: 832px;
+  margin-top: var(--drop);
+}
+/* the graph stays where it is, also below a line that says what is wrong */
+.hero-card > * {
+  margin-top: calc(-1 * var(--lift, 0px));
+}
+.hero-tools {
+  align-self: start;
+  padding-top: 72px;
+}
+.hero .headline {
+  font-size: clamp(46px, 16.6cqw, 118px);
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+/* the opening: the line crosses the room, and what it passes is lit */
+.opening .headline {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--lit, 0px) - 260px),
+    rgb(0 0 0 / 0.07) var(--lit, 0px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--lit, 0px) - 260px),
+    rgb(0 0 0 / 0.07) var(--lit, 0px)
+  );
+}
+.hero-card {
+  transition: opacity 500ms ease;
+}
+.opening:not(.arriving) .hero-card {
+  opacity: 0;
+}
+.rise {
+  transition:
+    opacity 900ms ease,
+    transform 1100ms var(--out);
+}
+.opening:not(.passed) .rise {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.hero-low .actions {
+  transition-delay: 90ms;
+}
+.hero-tools.rise {
+  transition-delay: 180ms;
+}
+
+@media (max-width: 940px) {
+  .hero {
+    --drop: 0px;
+    padding-top: calc(var(--bar) + clamp(36px, 7vh, 72px));
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .hero-low {
+    position: relative;
+    padding: 24px 0 104px;
+  }
+  .hero-low .segments {
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    transition: opacity 900ms ease;
+  }
+  .opening:not(.passed) .hero-low .segments {
+    opacity: 0;
+  }
+  .hero-card {
+    grid-area: auto;
+    width: 100%;
+    max-width: 480px;
+    min-height: 747px;
+    margin: 0 auto;
+  }
+  .hero-card > * {
+    margin-top: 0;
+  }
+  .hero-tools {
+    padding-top: 40px;
+  }
+}
+
+/* what a card can be asked to do */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 28px;
+}
+.segments {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--raised);
+}
+/* the light under the chosen one slides to the next */
+.segments::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--wide, 0px);
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.16);
+  transform: translateX(var(--at, 3px));
+  transition:
+    transform 420ms var(--out),
+    width 420ms var(--out);
+}
+.segment {
+  position: relative;
+  height: 34px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14.5px;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+@media (max-width: 350px) {
+  .segment {
+    padding: 0 13px;
+  }
+}
+.segment:hover,
+.segment[aria-pressed="true"] {
+  color: var(--text);
+}
+.segment:focus-visible {
+  outline-offset: 1px;
+  border-radius: 999px;
+}
+
+.colours {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dots {
+  display: flex;
+  margin: 0 -7px;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dot::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 3.5px transparent;
+  transition:
+    box-shadow 250ms ease,
+    transform 250ms var(--out);
+}
+.dot[aria-pressed="true"]::before {
+  box-shadow:
+    0 0 0 2.5px var(--ink),
+    0 0 0 4.5px var(--dot),
+    0 0 22px 2px var(--dot);
+}
+.dot:active::before {
+  transform: scale(0.88);
+}
+.colour-name {
+  min-width: 4em;
+  color: var(--text-3);
+  font-size: 14.5px;
+}
+
+.switch,
+.break {
+  cursor: pointer;
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+.switch input,
+.break input {
+  position: absolute;
+  opacity: 0;
+}
+/* the light is on while there is power; the knob goes over it and puts it out */
+.track {
+  --size: 26px;
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: calc(var(--size) * 1.76);
+  height: var(--size);
+  border-radius: 999px;
+  background: var(--high);
+  transition: background-color 400ms ease;
+}
+.track::before,
+.track::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.track::before {
+  top: 50%;
+  right: calc(var(--size) * 0.36);
+  width: calc(var(--size) * 0.2);
+  height: calc(var(--size) * 0.2);
+  margin-top: calc(var(--size) * -0.1);
+  background: #5fd068;
+  box-shadow: 0 0 calc(var(--size) * 0.3) calc(var(--size) * 0.05) rgb(67 160 71 / 0.75);
+  transition: opacity 260ms ease;
+}
+.track::after {
+  top: calc(var(--size) * 0.1);
+  left: calc(var(--size) * 0.1);
+  width: calc(var(--size) * 0.8);
+  height: calc(var(--size) * 0.8);
+  background: oklch(0.96 0.004 235);
+  transition: transform 520ms var(--out);
+}
+input:checked + .track {
+  background: #db4437;
+}
+input:checked + .track::before {
+  opacity: 0;
+}
+input:checked + .track::after {
+  transform: translateX(calc(var(--size) * 0.76));
+}
+:is(.switch, .break):active .track::after {
+  transition-duration: 160ms;
+}
+input:focus-visible + .track {
+  outline: 2px solid var(--live);
+  outline-offset: 4px;
+}
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+  .track::after {
+    background: CanvasText;
+  }
+  .dot::before {
+    forced-color-adjust: none;
+  }
+  .segment[aria-pressed="true"],
+  .dot[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* in a row of its own, where it stays when it opens */
+.yaml {
+  flex-basis: 100%;
+  color: var(--text-3);
+  font-size: 14.5px;
+  interpolate-size: allow-keywords;
+}
+.yaml::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 360ms var(--out),
+    content-visibility 360ms allow-discrete;
+}
+.yaml[open]::details-content {
+  block-size: auto;
+}
+.yaml summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 40px;
+  list-style: none;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+.yaml summary::-webkit-details-marker {
+  display: none;
+}
+.yaml summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 300ms var(--out);
+}
+.yaml[open] summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+.yaml summary:hover {
+  color: var(--text);
+}
+.yaml .code {
+  max-width: 34em;
+  margin-top: 8px;
+}
+
+/* looking back */
+
+.rewind {
+  position: relative;
+}
+.rewind-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.rewind-stage {
+  position: relative;
+  padding-top: var(--section);
+}
+.rewind-grid {
+  display: grid;
+  width: 100%;
+  gap: clamp(28px, 5vh, 60px);
+}
+.rewind-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px clamp(32px, 5vw, 80px);
+  align-items: end;
+}
+.rewind-words .title {
+  display: grid;
+}
+.rewind-clock {
+  color: var(--unlit);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 300ms ease;
+}
+.rewind-clock[data-back] {
+  color: var(--text);
+}
+.rewind-words .lede {
+  font-size: 18px;
+}
+html:not(.pins) :is(.rewind-clock, .rewind-how) {
+  display: none;
+}
+/* with room for all of it, it stays in place and scrolling is what goes back */
+.pins .rewind {
+  height: 320vh;
+}
+.pins :is(.rewind-light, .rewind-stage) {
+  position: sticky;
+  inset: 0 auto auto;
+  height: 100vh;
+  height: 100svh;
+}
+.pins .rewind-stage {
+  display: grid;
+  align-items: center;
+  margin-top: -100vh;
+  margin-top: -100svh;
+  padding-top: var(--bar);
+}
+@media (max-width: 940px) {
+  .rewind-words {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rewind-grid {
+    gap: 26px;
+  }
+  .rewind-words .lede {
+    font-size: 16.5px;
+  }
+}
+
+/* three things to break */
+
+.scene {
+  position: relative;
+  padding-top: var(--section);
+  /* a link to it lands on its words */
+  scroll-margin-top: calc(32px - var(--section));
+}
+.act {
+  display: grid;
+  gap: 0.06em;
+}
+.break {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24em;
+  width: fit-content;
+}
+.break .track {
+  --size: 0.78em;
+}
+.break:hover .track::after {
+  transform: translateX(0.04em);
+}
+.break:hover input:checked + .track::after {
+  transform: translateX(calc(var(--size) * 0.76 - 0.04em));
+}
+/* what follows is dark until it is done */
+.then {
+  color: var(--unlit);
+  transition: color 700ms ease 250ms;
+}
+.act:has(input:checked) .then {
+  color: var(--text);
+}
+.words .lede + .lede {
+  margin-top: 16px;
+}
+
+/* A card's room is that of its longest view, so nothing around it moves when it shows another. In
+   one column the page follows the card instead, once it has changed. */
+#fleet-card {
+  min-height: 427px;
+}
+#containers-card {
+  min-height: 597px;
+}
+#events-card {
+  min-height: 747px;
+}
+@media (max-width: 940px) {
+  :is(#machine-card, #fleet-card, #containers-card, #events-card).turned {
+    min-height: 0;
+  }
+  /* its words are above it here, and those are what stays in place */
+  #containers-card {
+    overflow-anchor: none;
+  }
+}
+
+.fleet {
+  padding-top: calc(var(--section) * 0.9);
+}
+.fleet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 48px clamp(40px, 7vw, 112px);
+  align-items: start;
+  margin-top: clamp(40px, 7vh, 80px);
+}
+
+.containers-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 48px clamp(40px, 7vw, 112px);
+  align-items: start;
+}
+.containers .title {
+  font-size: clamp(40px, 4.9vw, 70px);
+}
+.containers .words,
+.events .words {
+  position: sticky;
+  top: calc(var(--bar) + 6vh);
+}
+.containers .title + .lede,
+.events .title + .lede {
+  margin-top: 32px;
+}
+
+.power {
+  text-align: center;
+}
+.power .act {
+  justify-items: center;
+}
+/* the room goes with the mains; only what runs from the battery stays lit */
+.topbar-inner {
+  transition: opacity 900ms ease;
+}
+.out .topbar-inner:not(:hover, :focus-within) {
+  opacity: 0.2;
+}
+.out .topbar::before {
+  filter: brightness(0.3);
+}
+.blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: oklch(0.06 0.004 235 / 0.8);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 900ms ease,
+    visibility 0s 900ms;
+}
+.out .blackout {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 260ms ease;
+}
+.power-stage > :is(.act, .power-row) {
+  position: relative;
+  z-index: 0;
+  transition: z-index 0s 900ms;
+}
+.out .power-stage > :is(.act, .power-row) {
+  z-index: 2;
+  transition: none;
+}
+.power-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px) minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 32px);
+  align-items: center;
+  margin-top: clamp(44px, 8vh, 88px);
+  text-align: start;
+}
+/* room for the line that says it runs from the battery */
+#fed-atlas {
+  min-height: 171px;
+}
+#fed-juniper {
+  min-height: 191px;
+}
+@media (max-width: 350px), (min-width: 1061px) and (max-width: 1320px) {
+  #fed-atlas {
+    min-height: 191px;
+  }
+  #fed-juniper {
+    min-height: 211px;
+  }
+}
+@media (max-width: 350px) {
+  #ups-card {
+    min-height: 378px;
+  }
+}
+.power-words {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(40px, 7vh, 72px);
+}
+.power-words .lede {
+  max-width: 36em;
+}
+.power-words .tools {
+  justify-content: center;
+}
+.power-words .yaml[open] {
+  text-align: start;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 48px clamp(40px, 7vw, 112px);
+  align-items: start;
+}
+.events .title {
+  font-size: clamp(38px, 4.7vw, 66px);
+}
+.broken {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  align-content: start;
+  margin-top: 28px;
+}
+.broken-words {
+  color: var(--text);
+  font-size: clamp(18px, 1.45vw, 21px);
+  line-height: 1.4;
+}
+
+@media (max-width: 940px) {
+  .fleet-grid,
+  .containers-grid,
+  .events-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .containers .words,
+  .events .words {
+    position: static;
+  }
+  .containers .words {
+    order: -1;
+  }
+  .broken {
+    min-height: 126px;
+  }
+}
+@media (max-width: 1060px) {
+  .power-row {
+    grid-template-columns: minmax(0, 440px);
+    justify-content: center;
+  }
+  .power-row #ups-card {
+    order: -1;
+  }
+}
+
+/* all of them on a dashboard */
+
+.together-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px clamp(40px, 7vw, 112px);
+  align-items: end;
+}
+.together-words {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  width: min(1400px, 100% - 2 * clamp(10px, 2.2vw, 36px));
+  margin: clamp(40px, 7vh, 72px) auto 0;
+}
+.board > div {
+  display: grid;
+  gap: 16px;
+}
+@media (max-width: 1040px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 940px) {
+  .together-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* from one picture to the next: only the card changes, and the bar stays above it */
+[data-turn] .topbar {
+  view-transition-name: bar;
+}
+[data-turn]:not([data-turn="theme"]) [data-turns] {
+  view-transition-name: card;
+}
+[data-turn="fade"] [data-turns]::part(head) {
+  view-transition-name: head;
+}
+[data-turn="fade"] #hero-line {
+  view-transition-name: line;
+}
+[data-turn="theme"] .board {
+  view-transition-name: board;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(bar),
+::view-transition-old(bar),
+::view-transition-new(bar),
+::view-transition-old(board) {
+  animation: none;
+}
+::view-transition-old(bar) {
+  display: none;
+}
+
+/* another view: the card folds to it from its top */
+[data-turn="fold"]::view-transition-group(card) {
+  overflow: clip;
+  border-radius: 12px;
+  animation-duration: 460ms;
+  animation-timing-function: var(--out);
+}
+[data-turn="fold"]::view-transition-old(card),
+[data-turn="fold"]::view-transition-new(card) {
+  animation-duration: 260ms;
+}
+
+/* another machine: what both cards have stays where it is */
+[data-turn="fade"]::view-transition-group(card) {
+  animation-name: none;
+  animation-duration: 220ms;
+}
+[data-turn="fade"]::view-transition-group(head) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--out);
+}
+[data-turn="fade"]::view-transition-old(head),
+[data-turn="fade"]::view-transition-new(head) {
+  animation-duration: 220ms;
+}
+[data-turn="fade"]::view-transition-group(line) {
+  animation-name: none;
+  animation-duration: 220ms;
+}
+/* the line is on its way itself */
+[data-bends]::view-transition-new(line) {
+  animation: none;
+}
+[data-bends]::view-transition-old(line) {
+  display: none;
+}
+
+/* another theme opens from where it was asked for */
+::view-transition-image-pair(board) {
+  isolation: auto;
+}
+::view-transition-old(board),
+::view-transition-new(board) {
+  mix-blend-mode: normal;
+}
+::view-transition-new(board) {
+  animation: open 800ms cubic-bezier(0.5, 0, 0.1, 1) both;
+}
+@keyframes open {
+  from {
+    clip-path: circle(0 at var(--from-x, 50%) var(--from-y, 0));
+  }
+  to {
+    clip-path: circle(150% at var(--from-x, 50%) var(--from-y, 0));
+  }
+}
+
+/* a feed and a sensor */
+
+.feeds-picture {
+  position: relative;
+  height: clamp(340px, 46vh, 460px);
+  margin-top: clamp(32px, 6vh, 64px);
+}
+.feeds-picture canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.feeds-names {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: start;
+  height: 100%;
+  color: var(--text-2);
+  font-size: 16px;
+}
+.feeds-names p {
+  max-width: 19em;
+}
+.feeds-names strong {
+  display: block;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+.feeds-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(40px, 7vw, 112px);
+  margin-top: clamp(40px, 7vh, 72px);
+}
+.feeds-facts strong {
+  color: var(--text);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .feeds-picture {
+    height: 580px;
+  }
+  .feeds-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* set up */
+
+.steps {
+  display: grid;
+  gap: clamp(36px, 6vh, 60px);
+  margin: clamp(44px, 8vh, 88px) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 6fr) minmax(0, 5fr);
+  column-gap: 0;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 2.7vw, 38px);
+  letter-spacing: -0.032em;
+  line-height: 1.15;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  color: var(--unlit);
+  font-variant-numeric: tabular-nums;
+}
+.steps h3 {
+  padding-right: 1em;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+}
+.steps h3 a {
+  text-decoration-color: transparent;
+}
+.steps h3 a:hover {
+  text-decoration-color: currentColor;
+}
+.steps p {
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: 18px;
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .steps li {
+    grid-template-columns: 1.4em minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .steps p {
+    grid-column: 2;
+  }
+}
+
+/* the line ends where you begin */
+.finish {
+  position: relative;
+  padding: clamp(140px, 26vh, 260px) 0 clamp(120px, 20vh, 200px);
+}
+.finish .line {
+  z-index: -1;
+  top: 0;
+  height: 100%;
+}
+.finish-row {
+  display: grid;
+  gap: 20px;
+  justify-content: end;
+}
+.finish-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#finish {
+  box-shadow: 0 0 60px 4px color-mix(in oklab, var(--live) 60%, transparent);
+}
+@media (max-width: 760px) {
+  .finish-row {
+    justify-content: stretch;
+  }
+  .finish-buttons {
+    display: grid;
+    justify-items: stretch;
+  }
+}
