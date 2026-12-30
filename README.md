@@ -82,6 +82,15 @@ The cards take your dashboard's colours, light or dark, its card shape and its r
 - **Local.** Home Assistant asks your machines directly and passes the readings to the cards. Nothing leaves your network.
 - **A visual editor for every card,** which offers what your machines have.
 
+## Host Pulse or the built-in Glances integration?
+
+Home Assistant has its own [Glances integration](https://www.home-assistant.io/integrations/glances/). Both read Glances on your machines, and you can use them side by side.
+
+- **The built-in one** is enough if you want sensors and no cards. It creates all its sensors for you, RAID included, and works with Glances 3 and 4.
+- **Host Pulse** brings the live cards, lets you pick which readings become sensors, and works with Glances 4 and 5.
+
+If you use both, clear the sensors in the form when you add a machine to Host Pulse, so you don't get the same ones twice. The cards don't need them.
+
 ## Built with AI.
 
 AI helped build Host Pulse. Its code, tests and documentation were developed with an AI assistant, under my direction, and every release has to pass the test suite first. If you'd rather not use software made with AI, you know before you install.
